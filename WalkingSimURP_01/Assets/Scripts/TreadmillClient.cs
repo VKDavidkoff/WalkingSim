@@ -73,11 +73,21 @@ public class TreadmillClient : MonoBehaviour
             return;
         }
         Instance = this;
+
+        // DontDestroyOnLoad only works on root objects, and the setup tool
+        // places this under the PlayerTreadmill rig -- so detach first, or
+        // Unity just logs a warning and the client dies with the scene.
+        transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
     }
 
     void OnEnable()
     {
+        // A duplicate from a newly loaded scene still gets OnEnable before
+        // its Destroy() takes effect. It must not connect: the connector only
+        // serves one client and would drop the real one to accept it.
+        if (Instance != this) return;
+
         shouldStop = false;
         workerThread = new Thread(WorkerLoop) { IsBackground = true, Name = "TreadmillClient" };
         workerThread.Start();
