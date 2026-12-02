@@ -98,6 +98,9 @@ public static class TreadmillPlayerSetup
         movement.useTreadmillInput = true;
         movement.treadmillSpeedMultiplier = 3f;
 
+        // E to pick up items (PlayerInventory comes along via RequireComponent).
+        player.AddComponent<PlayerPickupInteractor>();
+
         GameObject camGO = new GameObject("Main Camera");
         camGO.tag = "MainCamera";
         camGO.transform.SetParent(rig.transform, false);

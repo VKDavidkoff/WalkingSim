@@ -3,7 +3,9 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("Keyboard control (turning is always keyboard; forward is keyboard only as a fallback)")]
+    // "Horizontal"/"Vertical" each have a keyboard entry and a gamepad
+    // left-stick entry in the Input Manager, so both drive the player.
+    [Header("Keyboard / left stick (turning is always these; forward only as a fallback)")]
     public float moveSpeed = 4.0f;
     public float turnSpeedDegPerSec = 120f;
     public float gravity = -9.81f;
