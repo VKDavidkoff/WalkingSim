@@ -83,8 +83,9 @@ public class PickupScatter : EditorWindow
     // Returns a short summary of what was placed.
     static string Scatter(List<Entry> entries, float radius, float minSpacing, float maxSlope, int seed)
     {
-        GameObject player = GameObject.Find("Player_Tread");
-        if (player == null) return "There's no 'Player_Tread' in the open scene to scatter around.";
+        // Works in both the desktop and the VR scene.
+        PlayerPickupInteractor player = Object.FindObjectOfType<PlayerPickupInteractor>();
+        if (player == null) return "There's no player (PlayerPickupInteractor) in the open scene to scatter around.";
 
         Vector3 center = player.transform.position;
         Terrain terrain = TerrainUnder(center);
