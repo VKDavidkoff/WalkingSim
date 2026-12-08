@@ -6,9 +6,9 @@ using UnityEngine;
 //
 // Every frame it looks for Pickups within pickupRange and remembers the
 // closest one; pressing E collects it. A big "E" floats above that item while
-// it's in range, and the collected counts sit in the top-left
-// corner. Both are drawn with IMGUI -- enough for testing, without needing a
-// Canvas in the scene.
+// it's in range, and a counter of collected units (Firewood, Mushrooms, ...)
+// sits in the top-left corner. Both are drawn with IMGUI -- enough for
+// testing, without needing a Canvas in the scene.
 [RequireComponent(typeof(PlayerInventory))]
 public class PlayerPickupInteractor : MonoBehaviour
 {
@@ -28,6 +28,23 @@ public class PlayerPickupInteractor : MonoBehaviour
 
     [Tooltip("How far above the item's pivot (its base) the key letter floats, in meters.")]
     public float promptHeight = 0.8f;
+
+    [System.Serializable]
+    public struct CounterEntry
+    {
+        public string itemId;
+        public string label;
+    }
+
+    [Header("Collected counter (top-left)")]
+    [Tooltip("Shown from the start, even at 0. Other kinds of item appear once collected.")]
+    public CounterEntry[] alwaysShownItems =
+    {
+        new CounterEntry { itemId = "firewood", label = "Firewood" },
+        new CounterEntry { itemId = "mushroom", label = "Mushrooms" },
+    };
+
+    public int counterFontSize = 32;
 
     private PlayerInventory inventory;
     private Pickup target;
@@ -77,15 +94,44 @@ public class PlayerPickupInteractor : MonoBehaviour
     {
         if (!showDebugGui) return;
 
-        GUIStyle style = new GUIStyle(GUI.skin.label) { fontSize = 20 };
-
         if (target != null) DrawPromptAboveTarget();
+        DrawCounter();
+    }
 
-        float y = 10f;
+    // Top-left panel: the always-shown items first (so "Firewood: 0" is there
+    // from the start), then any other kind of item once it has been collected.
+    private void DrawCounter()
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        var shown = new System.Collections.Generic.HashSet<string>();
+
+        foreach (CounterEntry entry in alwaysShownItems)
+        {
+            lines.Add($"{entry.label}: {inventory.GetCount(entry.itemId)}");
+            shown.Add(entry.itemId);
+        }
         foreach (var entry in inventory.Counts)
         {
-            GUI.Label(new Rect(10, y, 400, 30), $"{inventory.GetDisplayName(entry.Key)}: {entry.Value}", style);
-            y += 26f;
+            if (shown.Contains(entry.Key)) continue;
+            lines.Add($"{inventory.GetDisplayName(entry.Key)}: {entry.Value}");
+        }
+        if (lines.Count == 0) return;
+
+        GUIStyle text = new GUIStyle(GUI.skin.label) { fontSize = counterFontSize, fontStyle = FontStyle.Bold };
+        GUIStyle shadow = new GUIStyle(text);
+        shadow.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
+
+        float lineHeight = counterFontSize * 1.4f;
+        float width = counterFontSize * 9f;
+        GUI.Box(new Rect(10, 10, width + 20, lines.Count * lineHeight + 16), GUIContent.none);
+
+        float y = 18f;
+        foreach (string line in lines)
+        {
+            // A dark copy underneath keeps the text readable on bright sky or snow.
+            GUI.Label(new Rect(22, y + 2, width, lineHeight), line, shadow);
+            GUI.Label(new Rect(20, y, width, lineHeight), line, text);
+            y += lineHeight;
         }
     }
 
